@@ -1,0 +1,62 @@
+# =========================
+# Python / Django
+# =========================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+db.sqlite3
+
+# Virtual Environment
+myvenv/
+venv/
+env/
+.venv/
+
+# Django secret files
+.env
+*.env
+
+# Django static & media (optional for dev)
+staticfiles/
+media/
+
+# =========================
+# PostgreSQL
+# =========================
+*.log
+
+# =========================
+# Node / Next.js
+# =========================
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Next environment
+frontend/.env.local
+frontend/.env
+
+# =========================
+# Docker
+# =========================
+*.pid
+*.seed
+*.pid.lock
+
+# Docker overrides
+docker-compose.override.yml
+
+# =========================
+# VS Code
+# =========================
+.vscode/
+
+# =========================
+# OS Files
+# =========================
+.DS_Store
+Thumbs.db
