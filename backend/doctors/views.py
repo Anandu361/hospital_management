@@ -1,3 +1,66 @@
 from django.shortcuts import render
+from rest_framework import generics
+from rest_framework.permissions import IsAuthenticated
+from accounts.permissions import IsAdmin
+from .models import DoctorProfile
+from .serializers import DoctorSerializer
+from django.contrib.auth import get_user_model
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+import random
+import string
 
-# Create your views here.
+
+class DoctorCreateView(generics.CreateAPIView):
+    queryset = DoctorProfile.objects.all()
+    serializer_class = DoctorSerializer
+    permission_classes = [IsAuthenticated, IsAdmin]
+
+User = get_user_model()
+
+
+class EnableDoctorAccessView(APIView):
+    permission_classes = [IsAuthenticated, IsAdmin]
+
+    def post(self, request, pk):
+
+        try:
+            doctor = DoctorProfile.objects.get(pk=pk)
+        except DoctorProfile.DoesNotExist:
+            return Response(
+                {"error": "Doctor not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        if doctor.user:
+            return Response(
+                {"error": "Doctor already has portal access"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Generate temporary password
+        temp_password = ''.join(
+            random.choices(string.ascii_letters + string.digits, k=8)
+        )
+
+        # Create user account
+        user = User.objects.create_user(
+            username=f"doctor_{doctor.id}",
+            email=f"doctor{doctor.id}@hospital.com",
+            password=temp_password,
+            role="DOCTOR"
+        )
+
+        # Link doctor to user
+        doctor.user = user
+        doctor.save()
+
+        return Response(
+            {
+                "message": "Doctor portal access enabled",
+                "username": user.username,
+                "temporary_password": temp_password
+            },
+            status=status.HTTP_201_CREATED
+        )
