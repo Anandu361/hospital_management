@@ -64,3 +64,69 @@ class EnableDoctorAccessView(APIView):
             },
             status=status.HTTP_201_CREATED
         )
+    
+class DisableDoctorAccessView(APIView):
+    permission_classes = [IsAuthenticated, IsAdmin]
+
+    def post(self, request, pk):
+
+        try:
+            doctor = DoctorProfile.objects.get(pk=pk)
+        except DoctorProfile.DoesNotExist:
+            return Response({"error": "Doctor not found"}, status=404)
+
+        if not doctor.user:
+            return Response({"error": "Doctor has no portal access"}, status=400)
+
+        doctor.user.is_active = False
+        doctor.user.save()
+
+        return Response({"message": "Doctor portal access disabled"})
+    
+class ResetDoctorPasswordView(APIView):
+    permission_classes = [IsAuthenticated, IsAdmin]
+
+    def post(self, request, pk):
+
+        try:
+            doctor = DoctorProfile.objects.get(pk=pk)
+        except DoctorProfile.DoesNotExist:
+            return Response({"error": "Doctor not found"}, status=404)
+
+        if not doctor.user:
+            return Response({"error": "Doctor has no portal access"}, status=400)
+
+        new_password = ''.join(
+            random.choices(string.ascii_letters + string.digits, k=8)
+        )
+
+        doctor.user.set_password(new_password)
+        doctor.user.save()
+
+        return Response({
+            "message": "Password reset successful",
+            "temporary_password": new_password
+        })
+
+class UpdateDoctorEmailView(APIView):
+    permission_classes = [IsAuthenticated, IsAdmin]
+
+    def post(self, request, pk):
+
+        new_email = request.data.get("email")
+
+        if not new_email:
+            return Response({"error": "Email required"}, status=400)
+
+        try:
+            doctor = DoctorProfile.objects.get(pk=pk)
+        except DoctorProfile.DoesNotExist:
+            return Response({"error": "Doctor not found"}, status=404)
+
+        if not doctor.user:
+            return Response({"error": "Doctor has no portal access"}, status=400)
+
+        doctor.user.email = new_email
+        doctor.user.save()
+
+        return Response({"message": "Doctor email updated"})

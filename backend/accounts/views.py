@@ -5,6 +5,8 @@ from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from .serializers import PatientRegistrationSerializer
 from .permissions import IsAdmin
+from rest_framework_simplejwt.views import TokenObtainPairView
+from .jwt_serializers import CustomTokenObtainPairSerializer
 
 
 class PatientRegistrationView(generics.CreateAPIView):
@@ -16,3 +18,6 @@ class AdminOnlyTestView(APIView):
 
     def get(self, request):
         return Response({"message": "Hello Admin"})
+    
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer

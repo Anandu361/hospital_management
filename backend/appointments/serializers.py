@@ -41,3 +41,20 @@ class AppointmentCreateSerializer(serializers.ModelSerializer):
             patient=user,
             **validated_data
         )
+    
+class AppointmentListSerializer(serializers.ModelSerializer):
+
+    doctor_name = serializers.CharField(source="doctor.full_name", read_only=True)
+    specialization = serializers.CharField(source="doctor.specialization", read_only=True)
+
+    class Meta:
+        model = Appointment
+        fields = [
+            "id",
+            "doctor",
+            "doctor_name",
+            "specialization",
+            "appointment_date",
+            "appointment_time",
+            "status",
+        ]
