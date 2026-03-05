@@ -12,6 +12,11 @@ import random
 import string
 
 
+class DoctorListView(generics.ListAPIView):
+    queryset = DoctorProfile.objects.filter(is_active=True)
+    serializer_class = DoctorSerializer
+    permission_classes = [IsAuthenticated]
+
 class DoctorCreateView(generics.CreateAPIView):
     queryset = DoctorProfile.objects.all()
     serializer_class = DoctorSerializer

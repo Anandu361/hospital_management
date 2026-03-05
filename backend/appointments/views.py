@@ -82,3 +82,12 @@ class CompleteAppointmentView(APIView):
         appointment.save()
 
         return Response({"message": "Appointment marked as completed"})
+
+class AppointmentDetailView(generics.RetrieveAPIView):
+    queryset = Appointment.objects.all()
+    serializer_class = AppointmentListSerializer
+    permission_classes = [IsAuthenticated, IsPatient]
+
+    def get_queryset(self):
+        # patient can only view their own appointments
+        return Appointment.objects.filter(patient=self.request.user)
